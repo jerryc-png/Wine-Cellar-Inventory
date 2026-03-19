@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wine Cellar — Stellar Cellars</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#161616;--surf:#202020;--surf2:#272727;--surf3:#303030;
+  --bord:rgba(184,154,90,0.15);--bord2:rgba(184,154,90,0.32);
+  --text:#e8e0d0;--muted:#8a8070;--dim:#4a4640;
+  --gold:#b89a5a;--gold2:#9a7e42;
+  --rack:rgba(12,7,3,0.97);--wood:#6b4f2a;
+  --err:#c0504a;--ok:#5a9a6a;
+  --sel:rgba(184,154,90,0.35);--sel-bord:rgba(184,154,90,0.9);
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Montserrat',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;}
+
+.hidden{display:none!important;}
+.flex{display:flex;}.col{flex-direction:column;}
+.center{align-items:center;justify-content:center;}
+.w100{width:100%;}.mt8{margin-top:8px;}.mt12{margin-top:12px;}.mt16{margin-top:16px;}
+.err-text{color:var(--err);font-size:11px;}.ok-text{color:var(--ok);font-size:11px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:5px;font-size:11px;font-family:var(--sans);font-weight:500;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap;border:1px solid var(--bord2);background:var(--surf2);color:var(--text);transition:background .12s,color .12s,border-color .12s;}
+.btn:hover{background:var(--surf3);}
+.btn:disabled{opacity:.35;cursor:not-allowed;pointer-events:none;}
+.btn.gold-outline{border-color:var(--gold);color:var(--gold);background:transparent;}
+.btn.gold-outline:hover{background:var(--gold);color:#111;}
+.btn.gold-solid{background:var(--gold);color:#111;border-color:var(--gold);}
+.btn.gold-solid:hover{background:var(--gold2);border-color:var(--gold2);}
+.btn.danger{border-color:var(--err);color:var(--err);background:transparent;}
+.btn.danger:hover{background:var(--err);color:#fff;}
+.btn.active-mode{background:var(--gold);color:#111;border-color:var(--gold);}
+.btn.sm{height:28px;padding:0 10px;font-size:10px;}
+
+/* INPUTS */
+.field{display:flex;flex-direction:column;gap:5px;}
+.field label{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);}
+.field input,.field select,.field textarea{font-family:var(--sans);font-size:12px;padding:9px 11px;border:1px solid var(--bord2);border-radius:5px;background:var(--surf2);color:var(--text);width:100%;transition:border-color .12s;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:1px solid var(--gold);border-color:var(--gold);}
+.field textarea{height:60px;resize:vertical;}
+.input-wrap{position:relative;}.input-wrap input{padding-right:38px;}
+.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;padding:2px;}
+.strength-bar{height:3px;border-radius:2px;background:var(--surf3);margin-top:4px;overflow:hidden;}
+.strength-fill{height:100%;border-radius:2px;width:0;transition:width .3s,background .3s;}
+
+/* LOADING */
+#loading{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+.load-logo{font-family:var(--serif);font-size:30px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);}
+.load-bar{width:160px;height:1px;background:var(--bord);position:relative;overflow:hidden;}
+.load-bar::after{content:'';position:absolute;left:-40%;width:40%;height:100%;background:var(--gold);animation:loadbar 1.2s ease-in-out infinite;}
+@keyframes loadbar{to{left:140%;}}
+
+/* AUTH */
+#auth-screen{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px;}
+.auth-wrap{width:400px;max-width:100%;}
+.auth-logo{font-family:var(--serif);font-size:28px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);text-align:center;}
+.auth-tagline{font-size:10px;color:var(--muted);text-align:center;letter-spacing:.1em;text-transform:uppercase;margin-top:6px;margin-bottom:32px;}
+.auth-card{background:var(--surf);border:1px solid var(--bord2);border-radius:10px;padding:30px;}
+.auth-tabs{display:flex;margin-bottom:22px;border-bottom:1px solid var(--bord);}
+.auth-tab{flex:1;padding:9px;font-size:10px;font-family:var(--sans);text-align:center;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s,border-color .12s;}
+.auth-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.auth-switch{font-size:11px;color:var(--muted);text-align:center;margin-top:14px;}
+.auth-switch a{color:var(--gold);cursor:pointer;text-decoration:underline;}
+
+/* APP */
+#app{display:none;height:100vh;flex-direction:column;}
+.topnav{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px;border-bottom:1px solid var(--bord);background:var(--surf);flex-shrink:0;gap:16px;}
+.nav-logo{font-family:var(--serif);font-size:20px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);white-space:nowrap;}
+.nav-center{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden;}
+.nav-user{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nav-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.role-badge{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid var(--bord2);padding:2px 8px;border-radius:3px;}
+
+.main-layout{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:240px;flex-shrink:0;background:var(--surf);border-right:1px solid var(--bord);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-head{padding:14px 16px;border-bottom:1px solid var(--bord);flex-shrink:0;}
+.sidebar-head h3{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:10px;}
+.sidebar-search{padding:8px 12px;border-bottom:1px solid var(--bord);}
+.client-list{flex:1;overflow-y:auto;}
+.client-row{display:flex;align-items:center;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--bord);border-left:2px solid transparent;transition:background .1s;}
+.client-row:hover{background:var(--surf2);}
+.client-row.active{background:var(--surf2);border-left-color:var(--gold);}
+.client-info{flex:1;overflow:hidden;}
+.client-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.client-meta{font-size:10px;color:var(--muted);margin-top:2px;}
+.client-actions{display:flex;gap:3px;flex-shrink:0;}
+.icon-btn{background:none;border:none;cursor:pointer;padding:4px 5px;border-radius:3px;color:var(--dim);font-size:13px;transition:color .1s,background .1s;}
+.icon-btn:hover{color:var(--gold);background:rgba(184,154,90,.1);}
+.icon-btn.del:hover{color:var(--err);background:rgba(192,80,74,.1);}
+.no-clients{padding:24px 16px;font-size:12px;color:var(--dim);text-align:center;line-height:1.8;}
+.sidebar-stats{padding:10px 16px;border-top:1px solid var(--bord);flex-shrink:0;}
+.sidebar-stat-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);padding:2px 0;}
+.sidebar-stat-val{color:var(--text);font-weight:500;}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:18px 20px 36px;display:flex;flex-direction:column;gap:14px;}
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--dim);text-align:center;min-height:300px;}
+.welcome-icon{font-size:52px;opacity:.2;}
+.welcome h2{font-family:var(--serif);font-size:22px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;}
+.welcome p{font-size:12px;max-width:220px;line-height:1.8;}
+
+/* ═══ WALL TABS ═══ */
+.wall-tabs-bar{
+  display:flex;align-items:stretch;gap:0;
+  border-bottom:1px solid var(--bord2);
+  overflow-x:auto;scrollbar-width:none;flex-shrink:0;
+  margin:-18px -20px 0;padding:0 20px;
+  background:var(--surf);
+}
+.wall-tabs-bar::-webkit-scrollbar{display:none;}
+.wall-tab{
+  display:flex;align-items:center;gap:6px;
+  padding:0 16px;height:40px;flex-shrink:0;
+  font-size:11px;font-family:var(--sans);font-weight:500;letter-spacing:.05em;
+  color:var(--muted);cursor:pointer;border:none;background:none;
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:color .12s,border-color .12s;white-space:nowrap;
+}
+.wall-tab:hover{color:var(--text);}
+.wall-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.wall-tab-rename{
+  font-size:10px;color:var(--dim);cursor:pointer;padding:2px 3px;border-radius:3px;
+  background:none;border:none;line-height:1;transition:color .1s;
+}
+.wall-tab-rename:hover{color:var(--gold);}
+.wall-tab-del{
+  font-size:11px;color:var(--dim);cursor:pointer;padding:2px 3px;border-radius:3px;
+  background:none;border:none;line-height:1;transition:color .1s;
+}
+.wall-tab-del:hover{color:var(--err);}
+.wall-tab-add{
+  display:flex;align-items:center;gap:4px;padding:0 14px;height:40px;flex-shrink:0;
+  font-size:11px;font-family:var(--sans);color:var(--muted);cursor:pointer;
+  border:none;background:none;white-space:nowrap;
+  border-left:1px solid var(--bord);margin-left:4px;
+  transition:color .12s;
+}
+.wall-tab-add:hover{color:var(--gold);}
+
+.cellar-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--gold);margin-top:14px;}
+.cellar-title{font-family:var(--serif);font-size:26px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;}
+.cellar-subtitle{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:4px;}
+
+/* STATS */
+.stats-row{display:flex;gap:8px;flex-wrap:wrap;}
+.stat{background:var(--surf);border:1px solid var(--bord);border-radius:5px;padding:8px 13px;display:flex;flex-direction:column;gap:1px;min-width:64px;}
+.stat-dot{width:7px;height:7px;border-radius:50%;margin-bottom:3px;}
+.stat-num{font-family:var(--serif);font-size:22px;font-weight:500;line-height:1;color:var(--text);}
+.stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+
+/* TOOLBAR */
+.toolbar{background:var(--surf);border:1px solid var(--bord);border-radius:6px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;}
+.ctrl{display:flex;flex-direction:column;gap:4px;}
+.ctrl label{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);}
+.ctrl-row{display:flex;align-items:center;gap:8px;}
+.ctrl select,.ctrl input[type=text]{height:28px;padding:4px 8px;font-size:11px;width:auto;font-family:var(--sans);border:1px solid var(--bord2);border-radius:5px;background:var(--surf2);color:var(--text);}
+.ctrl select:focus,.ctrl input[type=text]:focus{outline:1px solid var(--gold);border-color:var(--gold);}
+.ctrl input[type=number]{width:72px;height:28px;padding:4px 8px;font-size:13px;font-family:var(--serif);font-weight:500;color:var(--gold);border:1px solid var(--bord2);border-radius:5px;background:var(--surf2);text-align:center;-moz-appearance:textfield;}
+.ctrl input[type=number]::-webkit-inner-spin-button,.ctrl input[type=number]::-webkit-outer-spin-button{opacity:1;cursor:pointer;}
+.ctrl input[type=number]:focus{outline:1px solid var(--gold);border-color:var(--gold);}
+.toolbar-sep{width:1px;background:var(--bord);align-self:stretch;margin:0 2px;}
+
+/* MERGE BAR */
+.merge-bar{background:var(--surf2);border:1px solid var(--bord2);border-radius:6px;padding:9px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.merge-hint{font-size:11px;color:var(--muted);flex:1;}
+.sel-info{font-size:11px;font-family:var(--serif);color:var(--gold);font-style:italic;}
+
+/* RACK */
+.rack-scroll{overflow:auto;padding-bottom:6px;max-height:58vh;user-select:none;}
+.rack-wrap{display:flex;align-items:flex-start;width:fit-content;}
+.row-labels{display:flex;flex-direction:column;margin-right:4px;}
+.row-label{display:flex;align-items:center;justify-content:flex-end;font-size:10px;color:var(--dim);padding-right:5px;}
+.rack-col{display:flex;flex-direction:column;}
+.col-labels{display:flex;overflow:hidden;}
+.col-label{text-align:center;font-size:10px;color:var(--dim);flex-shrink:0;padding-bottom:4px;}
+.rack-grid{position:relative;background:var(--rack);border-radius:10px;border:3px solid var(--wood);box-shadow:inset 0 2px 16px rgba(0,0,0,.65),0 6px 32px rgba(0,0,0,.45);}
+
+/* CELLS */
+.cell{position:absolute;border-radius:5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.07);overflow:hidden;transition:box-shadow .12s,opacity .12s,border-color .12s;}
+.cell.empty{background:rgba(10,4,2,.72);border:1.5px dashed rgba(255,255,255,.08);}
+.cell.empty:hover{background:rgba(35,14,5,.88);border-color:rgba(184,154,90,.22);}
+.cell.filled{box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 5px rgba(0,0,0,.45);}
+.cell.filled:hover{box-shadow:0 8px 20px rgba(0,0,0,.55);z-index:10;}
+.cell.dim{opacity:.15;pointer-events:none;}
+.cell.sel-preview{border:2px solid var(--sel-bord)!important;background:var(--sel)!important;z-index:5;}
+.cell.sel-anchor{border:2px solid var(--gold)!important;z-index:6;}
+.merge-badge{position:absolute;top:3px;right:3px;font-size:8px;background:rgba(184,154,90,.25);color:var(--gold);border-radius:3px;padding:1px 4px;letter-spacing:.04em;font-family:var(--sans);}
+.c-red{background:linear-gradient(145deg,#9B2020,#6B1010);}
+.c-white{background:linear-gradient(145deg,#9E7E2A,#6E5A1A);}
+.c-rose{background:linear-gradient(145deg,#C04870,#903050);}
+.c-sparkling{background:linear-gradient(145deg,#2E6E8A,#1A4E6A);}
+.c-dessert{background:linear-gradient(145deg,#7A4A28,#5A3018);}
+.cell-pos{position:absolute;top:2px;left:3px;color:rgba(255,255,255,.2);line-height:1;}
+.cell-icon{line-height:1;}
+.cell-lbl{text-align:center;padding:0 4px;line-height:1.2;color:rgba(255,255,255,.84);margin-top:3px;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.cell-year{color:rgba(255,255,255,.44);margin-top:1px;}
+
+/* LEGEND */
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.legend-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+
+/* TOOLTIP */
+#tt{position:fixed;background:#181410;border:1px solid var(--bord2);border-radius:8px;padding:12px 14px;min-width:185px;max-width:225px;z-index:9000;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.55);display:none;font-family:var(--sans);}
+.tt-name{font-family:var(--serif);font-size:15px;font-weight:500;margin-bottom:6px;color:var(--text);}
+.tt-row{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-top:1px solid var(--bord);}
+.tt-k{color:var(--muted);}.tt-v{font-weight:500;color:var(--text);text-align:right;}
+.tt-note{margin-top:5px;font-size:11px;color:var(--muted);font-style:italic;border-top:1px solid var(--bord);padding-top:4px;}
+
+/* CONTEXT MENU */
+#ctx-menu{position:fixed;background:var(--surf);border:1px solid var(--bord2);border-radius:7px;min-width:175px;z-index:8500;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none;overflow:hidden;}
+.ctx-item{padding:9px 16px;font-size:11px;cursor:pointer;color:var(--text);transition:background .1s;letter-spacing:.04em;display:flex;align-items:center;gap:8px;}
+.ctx-item:hover{background:var(--surf2);}
+.ctx-item.danger{color:var(--err);}
+.ctx-sep{height:1px;background:var(--bord);margin:3px 0;}
+
+/* MODALS */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:8000;display:none;align-items:flex-start;justify-content:center;padding-top:48px;overflow-y:auto;}
+.modal-bg.open{display:flex;}
+.modal{background:#1a1612;border:1px solid var(--bord2);border-radius:10px;padding:26px;width:420px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:0 16px 52px rgba(0,0,0,.65);}
+.modal-sm{width:340px;}
+.modal h2{font-family:var(--serif);font-size:20px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text);margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--bord);}
+.form-row{margin-bottom:13px;}
+.form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--bord);}
+.account-section{background:var(--surf);border:1px solid var(--bord);border-radius:8px;padding:18px 20px;}
+.account-section h3{font-family:var(--serif);font-size:16px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--text);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--bord);}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;padding:9px 16px;border-radius:5px;font-size:11px;letter-spacing:.06em;z-index:7000;opacity:0;transition:opacity .3s;pointer-events:none;border:1px solid;}
+.toast.ok{background:var(--surf);border-color:rgba(90,154,106,.4);color:var(--ok);}
+.toast.err{background:var(--surf);border-color:rgba(192,80,74,.4);color:var(--err);}
+.toast.show{opacity:1;}
+
+/* ACCOUNT MENU */
+.account-menu{position:relative;}
+.acct-dropdown{position:absolute;right:0;top:calc(100% + 6px);background:var(--surf);border:1px solid var(--bord2);border-radius:6px;min-width:160px;z-index:500;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none;}
+.acct-dropdown.open{display:block;}
+.menu-item{padding:9px 14px;font-size:11px;cursor:pointer;color:var(--text);transition:background .1s;letter-spacing:.04em;}
+.menu-item:hover{background:var(--surf2);}
+.menu-item.danger-item{color:var(--err);}
+.menu-divider{height:1px;background:var(--bord);margin:4px 0;}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--surf2);border:1px solid var(--bord2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:14px;font-weight:500;color:var(--gold);cursor:pointer;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="load-logo">Stellar Cellars</div><div class="load-bar"></div></div>
+
+<!-- AUTH -->
+<div id="auth-screen" class="flex center">
+  <div class="auth-wrap">
+    <div class="auth-logo">Stellar Cellars</div>
+    <div class="auth-tagline">Wine Cellar Inventory System</div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-signin-btn" onclick="showAuthTab('signin')">Sign In</button>
+        <button class="auth-tab" id="tab-register-btn" onclick="showAuthTab('register')">Create Account</button>
+        <button class="auth-tab" id="tab-admin-btn" onclick="showAuthTab('admin')">Admin</button>
+      </div>
+      <div id="tab-signin">
+        <div class="form-row field"><label>Email address</label><input type="email" id="si-email" placeholder="you@example.com" autocomplete="email"></div>
+        <div class="form-row field"><label>Password</label><div class="input-wrap"><input type="password" id="si-pw" placeholder="Your password" onkeydown="if(event.key==='Enter')signIn()"><button class="eye-btn" onclick="toggleEye('si-pw',this)" type="button">👁</button></div></div>
+        <div id="si-err" class="err-text mt8" style="min-height:16px;"></div>
+        <button class="btn gold-solid w100 mt12" onclick="signIn()">Sign In</button>
+        <div class="auth-switch mt12">New here? <a onclick="showAuthTab('register')">Create a free account</a></div>
+      </div>
+      <div id="tab-register" class="hidden">
+        <div class="form-row field"><label>Your name / cellar name</label><input type="text" id="reg-name" placeholder="e.g. Johnson Family Cellar"></div>
+        <div class="form-row field"><label>Email address</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
+        <div class="form-row field"><label>Password</label><div class="input-wrap"><input type="password" id="reg-pw" placeholder="At least 8 characters" oninput="checkStrength(this.value)"><button class="eye-btn" onclick="toggleEye('reg-pw',this)" type="button">👁</button></div><div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div><div id="strength-lbl" style="font-size:10px;color:var(--muted);margin-top:3px;"></div></div>
+        <div class="form-row field"><label>Confirm password</label><div class="input-wrap"><input type="password" id="reg-pw2" placeholder="Repeat password" onkeydown="if(event.key==='Enter')register()"><button class="eye-btn" onclick="toggleEye('reg-pw2',this)" type="button">👁</button></div></div>
+        <div id="reg-err" class="err-text mt8" style="min-height:16px;"></div>
+        <button class="btn gold-solid w100 mt12" onclick="register()">Create Account</button>
+        <div class="auth-switch mt12">Already have an account? <a onclick="showAuthTab('signin')">Sign in</a></div>
+      </div>
+      <div id="tab-admin" class="hidden">
+        <div class="form-row field"><label>Admin password</label><div class="input-wrap"><input type="password" id="adm-pw" placeholder="Admin password" onkeydown="if(event.key==='Enter')adminSignIn()"><button class="eye-btn" onclick="toggleEye('adm-pw',this)" type="button">👁</button></div></div>
+        <div id="adm-err" class="err-text mt8" style="min-height:16px;"></div>
+        <button class="btn gold-solid w100 mt12" onclick="adminSignIn()">Admin Access</button>
+        <div style="font-size:10px;color:var(--dim);text-align:center;margin-top:12px;">Default: <span style="color:var(--muted);">stellar2024</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="flex col">
+  <div class="topnav">
+    <div class="nav-logo">Stellar Cellars</div>
+    <div class="nav-center"><span class="nav-user" id="nav-user"></span></div>
+    <div class="nav-right">
+      <span class="role-badge hidden" id="role-badge">Admin</span>
+      <button class="btn sm gold-solid hidden" onclick="openAddWine()" id="btn-add-wine">+ Add Wine</button>
+      <div class="account-menu">
+        <div class="avatar" id="user-avatar" onclick="toggleAcctMenu()">?</div>
+        <div class="acct-dropdown" id="acct-dropdown">
+          <div class="menu-item" id="menu-account" onclick="openAccountModal()">My Account</div>
+          <div class="menu-divider"></div>
+          <div class="menu-item danger-item" onclick="signOut()">Sign Out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-layout">
+    <div class="sidebar hidden" id="sidebar">
+      <div class="sidebar-head"><h3>Client Accounts</h3></div>
+      <div class="sidebar-search"><input type="text" placeholder="Search clients…" oninput="filterClients(this.value)" style="height:28px;padding:4px 9px;font-size:11px;width:100%;font-family:var(--sans);border:1px solid var(--bord2);border-radius:4px;background:var(--surf2);color:var(--text);"></div>
+      <div class="client-list" id="client-list"></div>
+      <div class="sidebar-stats" id="sidebar-stats"></div>
+    </div>
+
+    <div class="content" id="content">
+      <!-- WELCOME (admin no selection) -->
+      <div class="welcome hidden" id="welcome">
+        <div class="welcome-icon">🍷</div>
+        <h2>Select a Client</h2>
+        <p>Choose a client from the sidebar to view their cellar walls.</p>
+      </div>
+
+      <!-- CELLAR VIEW -->
+      <div class="hidden" id="cellar-view">
+
+        <!-- WALL TABS -->
+        <div class="wall-tabs-bar" id="wall-tabs-bar">
+          <!-- Tabs injected here by renderWallTabs() -->
+          <button class="wall-tab-add" onclick="addWall()">＋ New Wall</button>
+        </div>
+
+        <!-- WALL HEADER -->
+        <div class="cellar-header">
+          <div>
+            <div class="cellar-title" id="cellar-title"></div>
+            <div class="cellar-subtitle" id="cellar-subtitle"></div>
+          </div>
+          <div class="flex" style="gap:8px;flex-wrap:wrap;">
+            <button class="btn sm" onclick="exportCSV()">Export CSV</button>
+            <button class="btn sm danger" onclick="clearRack()">Clear Wall</button>
+          </div>
+        </div>
+
+        <!-- STATS (across all walls for totals, current wall for details) -->
+        <div class="stats-row">
+          <div class="stat"><div class="stat-dot" style="background:#c0392b;"></div><div class="stat-num" id="cnt-total">0</div><div class="stat-lbl">This Wall</div></div>
+          <div class="stat"><div class="stat-dot" style="background:#9B2020;"></div><div class="stat-num" id="cnt-red">0</div><div class="stat-lbl">Red</div></div>
+          <div class="stat"><div class="stat-dot" style="background:#9E7E2A;"></div><div class="stat-num" id="cnt-white">0</div><div class="stat-lbl">White</div></div>
+          <div class="stat"><div class="stat-dot" style="background:#C04870;"></div><div class="stat-num" id="cnt-rose">0</div><div class="stat-lbl">Rosé</div></div>
+          <div class="stat"><div class="stat-dot" style="background:#2E6E8A;"></div><div class="stat-num" id="cnt-spark">0</div><div class="stat-lbl">Sparkling</div></div>
+          <div class="stat"><div class="stat-dot" style="background:#7A4A28;"></div><div class="stat-num" id="cnt-dessert">0</div><div class="stat-lbl">Dessert</div></div>
+          <div class="stat"><div class="stat-dot" style="background:rgba(150,140,130,.3);"></div><div class="stat-num" id="cnt-empty">0</div><div class="stat-lbl">Empty</div></div>
+          <div class="stat" style="border-color:var(--bord2);"><div class="stat-lbl">Wall size</div><div class="stat-num" id="rack-dims" style="font-size:12px;margin-top:3px;">—</div><div class="stat-lbl" id="rack-slots"></div></div>
+          <div class="stat" style="border-color:var(--gold);background:rgba(184,154,90,.07);"><div class="stat-lbl">All walls</div><div class="stat-num" id="cnt-all-walls">0</div><div class="stat-lbl" id="cnt-all-label">bottles total</div></div>
+        </div>
+
+        <!-- TOOLBAR -->
+        <div class="toolbar">
+          <div class="ctrl"><label>Columns</label><input type="number" id="sl-cols" min="2" max="1536" value="8" oninput="onGridChange()"></div>
+          <div class="ctrl"><label>Rows</label><input type="number" id="sl-rows" min="1" max="44" value="6" oninput="onGridChange()"></div>
+          <div class="ctrl"><label>Cell size (px)</label><input type="number" id="sl-size" min="40" max="160" value="100" oninput="onGridChange()"></div>
+          <div class="toolbar-sep"></div>
+          <div class="ctrl"><label>Filter</label>
+            <select id="filter-type" onchange="renderGrid()">
+              <option value="">All</option><option value="red">Red</option><option value="white">White</option>
+              <option value="rose">Rosé</option><option value="sparkling">Sparkling</option><option value="dessert">Dessert</option>
+            </select>
+          </div>
+          <div class="ctrl"><label>Search</label><input type="text" id="filter-search" placeholder="Name, grape…" oninput="renderGrid()" style="width:130px;"></div>
+          <div class="toolbar-sep"></div>
+          <div class="ctrl"><label>Edit mode</label>
+            <div class="flex" style="gap:6px;">
+              <button class="btn sm active-mode" id="btn-mode-normal" onclick="setMode('normal')" title="Click to add/edit wine">✏️ Edit Wine</button>
+              <button class="btn sm" id="btn-mode-select" onclick="setMode('select')" title="Drag to select cells for merging">⬜ Select &amp; Merge</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MERGE BAR -->
+        <div class="merge-bar hidden" id="merge-bar">
+          <span class="merge-hint">Click a cell to start, drag or click another to define rectangle. Right-click merged cell to split.</span>
+          <span class="sel-info" id="sel-info"></span>
+          <button class="btn sm gold-solid" id="btn-merge" onclick="mergeSelection()" disabled>Merge Cells</button>
+          <button class="btn sm" onclick="clearSelection()">Clear</button>
+        </div>
+
+        <!-- RACK -->
+        <div class="rack-scroll" id="rack-scroll">
+          <div class="rack-wrap">
+            <div class="row-labels" id="row-labels"></div>
+            <div class="rack-col">
+              <div class="col-labels" id="col-labels"></div>
+              <div class="rack-grid" id="rack-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:#9B2020;"></div>Red</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#9E7E2A;"></div>White</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#C04870;"></div>Rosé</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#2E6E8A;"></div>Sparkling</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#7A4A28;"></div>Dessert</div>
+          <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,.06);border:1px dashed rgba(200,200,200,.15);"></div>Empty</div>
+          <div style="margin-left:auto;font-size:10px;color:var(--dim);">4.5" × 4.5" per cell · Right-click for options</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tt"></div>
+
+<!-- CONTEXT MENU -->
+<div id="ctx-menu">
+  <div class="ctx-item" id="ctx-add" onclick="ctxAction('add')">✏️ Add / Edit Wine</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" id="ctx-merge-start" onclick="ctxAction('select')">⬜ Start selection here</div>
+  <div class="ctx-item" id="ctx-split" onclick="ctxAction('split')">✂️ Split merged cell</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" id="ctx-remove" onclick="ctxAction('remove')">🗑 Remove wine</div>
+</div>
+
+<!-- WINE MODAL -->
+<div class="modal-bg" id="wine-modal">
+  <div class="modal">
+    <h2 id="wine-modal-h">Add Wine</h2>
+    <div class="form-row field"><label>Wine name</label><input type="text" id="f-name" placeholder="e.g. Château Margaux"></div>
+    <div class="form-grid2">
+      <div class="form-row field"><label>Type</label><select id="f-type"><option value="red">Red</option><option value="white">White</option><option value="rose">Rosé</option><option value="sparkling">Sparkling</option><option value="dessert">Dessert</option></select></div>
+      <div class="form-row field"><label>Vintage</label><input type="number" id="f-year" placeholder="2019" min="1800" max="2030"></div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-row field"><label>Varietal / Grape</label><input type="text" id="f-grape" placeholder="Cabernet Sauvignon"></div>
+      <div class="form-row field"><label>Region</label><input type="text" id="f-region" placeholder="Bordeaux, France"></div>
+    </div>
+    <div class="form-grid2">
+      <div class="form-row field"><label>Purchase price ($)</label><input type="number" id="f-price" placeholder="0.00" min="0" step="0.01"></div>
+      <div class="form-row field"><label>Rating (1–100)</label><input type="number" id="f-rating" placeholder="92" min="1" max="100"></div>
+    </div>
+    <div class="form-row field"><label>Drink window</label><input type="text" id="f-window" placeholder="2024–2035"></div>
+    <div class="form-row field"><label>Notes</label><textarea id="f-notes" placeholder="Tasting notes, food pairings…"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeWineModal()">Cancel</button>
+      <button class="btn danger" onclick="removeWine()" id="btn-rm" style="display:none;">Remove</button>
+      <button class="btn gold-solid" onclick="saveWine()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ACCOUNT MODAL -->
+<div class="modal-bg" id="account-modal">
+  <div class="modal modal-sm">
+    <h2>My Account</h2>
+    <div class="account-section">
+      <h3>Profile</h3>
+      <div class="form-row field"><label>Display name</label><input type="text" id="acc-name"></div>
+      <div style="font-size:11px;color:var(--muted);">Email: <span id="acc-email" style="color:var(--text);"></span></div>
+      <div id="acc-profile-msg" class="mt8" style="min-height:16px;font-size:11px;"></div>
+      <div class="flex mt12"><button class="btn gold-solid" onclick="saveProfile()">Save Name</button></div>
+    </div>
+    <div class="account-section mt16">
+      <h3>Change Password</h3>
+      <div class="form-row field"><label>Current password</label><input type="password" id="acc-pw-cur"></div>
+      <div class="form-row field"><label>New password</label><input type="password" id="acc-pw-new"></div>
+      <div class="form-row field"><label>Confirm new password</label><input type="password" id="acc-pw2"></div>
+      <div id="acc-pw-msg" class="mt8" style="min-height:16px;font-size:11px;"></div>
+      <div class="flex mt12"><button class="btn gold-solid" onclick="changePassword()">Update Password</button></div>
+    </div>
+    <div class="modal-footer"><button class="btn" onclick="closeAccountModal()">Close</button></div>
+  </div>
+</div>
+
+<!-- ADMIN EDIT CLIENT -->
+<div class="modal-bg" id="edit-client-modal">
+  <div class="modal modal-sm">
+    <h2 id="ec-h">Client</h2>
+    <div class="form-row field"><label>Display name</label><input type="text" id="ec-name"></div>
+    <div id="ec-msg" style="min-height:16px;font-size:11px;"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeEditClient()">Cancel</button>
+      <button class="btn danger" onclick="confirmDeleteClient()">Delete Client</button>
+      <button class="btn gold-solid" onclick="saveEditClient()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- RENAME WALL MODAL -->
+<div class="modal-bg" id="rename-wall-modal">
+  <div class="modal modal-sm">
+    <h2>Rename Wall</h2>
+    <div class="form-row field"><label>Wall name</label><input type="text" id="rw-name" placeholder="e.g. Basement Rack, Kitchen Wall…" onkeydown="if(event.key==='Enter')saveWallRename()"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeRenameWall()">Cancel</button>
+      <button class="btn gold-solid" onclick="saveWallRename()">Rename</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ══ STORAGE ══ */
+const Store={
+  async get(k){try{if(window.storage){const r=await window.storage.get(k,true);return r?JSON.parse(r.value):null;}const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}},
+  async set(k,v){try{const s=JSON.stringify(v);if(window.storage)await window.storage.set(k,s,true);else localStorage.setItem(k,s);}catch{}},
+  async del(k){try{if(window.storage)await window.storage.delete(k,true);else localStorage.removeItem(k);}catch{}}
+};
+
+/* ══ KEYS ══
+   sc:walls:UID  — array of wall objects: [{id,name,wines,merges,cols,rows,cell}]
+   Backward-compatible: if sc:cellar:UID exists, migrate it to wall[0] on first load.
+*/
+const K={
+  adminPw:'sc:adminpw',users:'sc:users',session:'sc:session',
+  walls: u=>`sc:walls:${u}`,
+  // Legacy keys (for migration only)
+  cellarLegacy: u=>`sc:cellar:${u}`,
+  gridLegacy:   u=>`sc:grid:${u}`,
+};
+const ADMIN_PW_DEFAULT='stellar2024';
+
+/* ══ WALL DATA MODEL ══
+   walls = [ { id, name, wines:{pos:wine}, merges:{pos:{colspan,rowspan}}, cols, rows, cell } ]
+*/
+
+/* ══ STATE ══ */
+let session={uid:null,isAdmin:false};
+let users={};
+let walls=[];          // all walls for current user/client
+let activeWallIdx=0;   // index into walls[]
+let activeCellarUid=null;
+let COLS=8,ROWS=6,CELL=100;
+const GAP=6;           // fixed
+let activePos=null,editClientUid=null,renameWallIdx=null;
+let gridTm=null,toastTm=null,allClients=[];
+
+/* ══ SELECTION STATE ══ */
+let editMode='normal';
+let selStart=null,selEnd=null,isDragging=false;
+let ctxPos=null;
+
+/* ══ CURRENT WALL ACCESSORS ══ */
+function W(){return walls[activeWallIdx]||walls[0]||null;}
+function getWines(){return W()?W().wines:{};}
+function getMerges(){return W()?W().merges:{};}
+
+/* ══ HELPERS ══ */
+const $=id=>document.getElementById(id);
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function colLabel(i){let s='',n=i;do{s=String.fromCharCode(65+(n%26))+s;n=Math.floor(n/26)-1;}while(n>=0);return s;}
+function posLabel(i){return colLabel(i%COLS)+(Math.floor(i/COLS)+1);}
+function cellRC(i){return{r:Math.floor(i/COLS),c:i%COLS};}
+function rcPos(r,c){return r*COLS+c;}
+const TC={red:'c-red',white:'c-white',rose:'c-rose',sparkling:'c-sparkling',dessert:'c-dessert'};
+const TI={red:'🍷',white:'🥂',rose:'🌸',sparkling:'✨',dessert:'🍯'};
+function hashPw(pw){let h=5381;for(let i=0;i<pw.length;i++){h=((h<<5)+h)^pw.charCodeAt(i);h>>>=0;}return h.toString(36);}
+function toast(msg,type='ok'){const t=$('toast');t.textContent=msg;t.className='toast '+type+' show';clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.remove('show'),2800);}
+function initials(n){return(n||'?').trim().split(/\s+/).map(w=>w[0]).join('').toUpperCase().slice(0,2)||'?';}
+
+/* ══ MERGE UTILS ══ */
+function getSkipped(){
+  const merges=getMerges(),s=new Set();
+  for(const [ap,m] of Object.entries(merges)){
+    const a=parseInt(ap);const{r:ar,c:ac}=cellRC(a);
+    for(let dr=0;dr<m.rowspan;dr++)for(let dc=0;dc<m.colspan;dc++){if(dr===0&&dc===0)continue;s.add(rcPos(ar+dr,ac+dc));}
+  }
+  return s;
+}
+function getMergeAt(pos){
+  const merges=getMerges();
+  if(merges[pos])return{anchor:pos,...merges[pos]};
+  const{r,c}=cellRC(pos);
+  for(const[ap,m]of Object.entries(merges)){const a=parseInt(ap);const{r:ar,c:ac}=cellRC(a);if(r>=ar&&r<ar+m.rowspan&&c>=ac&&c<ac+m.colspan)return{anchor:a,...m};}
+  return null;
+}
+
+/* ══ WALL MANAGEMENT ══ */
+function defaultWall(name='Wall 1'){
+  return{id:uid(),name,wines:{},merges:{},cols:8,rows:6,cell:100};
+}
+
+function totalBottlesAllWalls(){
+  return walls.reduce((s,w)=>s+Object.keys(w.wines||{}).length,0);
+}
+
+async function saveWalls(){
+  if(!activeCellarUid)return;
+  await Store.set(K.walls(activeCellarUid),walls);
+}
+
+/* ══ WALL TABS UI ══ */
+function renderWallTabs(){
+  const bar=$('wall-tabs-bar');
+  // Remove existing tabs (leave the "+ New Wall" button at end)
+  bar.querySelectorAll('.wall-tab').forEach(t=>t.remove());
+  const addBtn=bar.querySelector('.wall-tab-add');
+  walls.forEach((w,idx)=>{
+    const tab=document.createElement('button');
+    tab.className='wall-tab'+(idx===activeWallIdx?' active':'');
+    tab.innerHTML=`<span onclick="switchWall(${idx})">${esc(w.name)}</span>
+      <button class="wall-tab-rename" onclick="event.stopPropagation();openRenameWall(${idx})" title="Rename">✎</button>
+      ${walls.length>1?`<button class="wall-tab-del" onclick="event.stopPropagation();deleteWall(${idx})" title="Delete">✕</button>`:''}`;
+    tab.addEventListener('click',e=>{if(e.target===tab||e.target.tagName==='SPAN')switchWall(idx);});
+    bar.insertBefore(tab,addBtn);
+  });
+}
+
+function switchWall(idx){
+  if(idx===activeWallIdx)return;
+  activeWallIdx=idx;
+  const w=W();
+  COLS=w.cols||8;ROWS=w.rows||6;CELL=w.cell||100;
+  $('sl-cols').value=COLS;$('sl-rows').value=ROWS;$('sl-size').value=CELL;
+  clearSelection();setMode('normal');
+  renderWallTabs();
+  updateWallHeader();
+  buildLabels();renderGrid();setupScrollSync();
+}
+
+function updateWallHeader(){
+  const w=W();
+  const u=activeCellarUid?users[activeCellarUid]:null;
+  const ownerName=u?u.name||u.email:'';
+  $('cellar-title').textContent=w?w.name:'';
+  $('cellar-subtitle').textContent=session.isAdmin
+    ?(ownerName+' · wall '+(activeWallIdx+1)+' of '+walls.length)
+    :('Wall '+(activeWallIdx+1)+' of '+walls.length+' · 4.5" × 4.5" · Right-click for options');
+}
+
+async function addWall(){
+  const name=prompt('Name for new wall:', 'Wall '+(walls.length+1));
+  if(!name||!name.trim())return;
+  walls.push(defaultWall(name.trim()));
+  activeWallIdx=walls.length-1;
+  const w=W();COLS=w.cols;ROWS=w.rows;CELL=w.cell;
+  $('sl-cols').value=COLS;$('sl-rows').value=ROWS;$('sl-size').value=CELL;
+  await saveWalls();
+  renderWallTabs();updateWallHeader();buildLabels();renderGrid();setupScrollSync();
+  toast('Wall "'+name.trim()+'" created');
+  if(session.isAdmin)renderClientList(allClients);
+}
+
+async function deleteWall(idx){
+  if(walls.length<=1){toast('Cannot delete the only wall.','err');return;}
+  if(!confirm(`Delete wall "${walls[idx].name}" and all its wines? This cannot be undone.`))return;
+  walls.splice(idx,1);
+  activeWallIdx=Math.min(activeWallIdx,walls.length-1);
+  const w=W();COLS=w.cols;ROWS=w.rows;CELL=w.cell;
+  $('sl-cols').value=COLS;$('sl-rows').value=ROWS;$('sl-size').value=CELL;
+  await saveWalls();
+  renderWallTabs();updateWallHeader();buildLabels();renderGrid();setupScrollSync();
+  toast('Wall deleted');
+  if(session.isAdmin)renderClientList(allClients);
+}
+
+/* ── Rename wall ── */
+function openRenameWall(idx){
+  renameWallIdx=idx;$('rw-name').value=walls[idx].name;
+  show('rename-wall-modal','flex');setTimeout(()=>$('rw-name').focus(),50);
+}
+function closeRenameWall(){hide('rename-wall-modal');renameWallIdx=null;}
+async function saveWallRename(){
+  const name=$('rw-name').value.trim();
+  if(!name){$('rw-name').focus();return;}
+  walls[renameWallIdx].name=name;
+  await saveWalls();
+  closeRenameWall();renderWallTabs();updateWallHeader();toast('Renamed');
+}
+
+/* ══ INIT ══ */
+async function init(){
+  const p=await Store.get(K.adminPw);if(!p)await Store.set(K.adminPw,ADMIN_PW_DEFAULT);
+  users=await Store.get(K.users)||{};
+  const s=await Store.get(K.session);
+  if(s&&(s.isAdmin||(s.uid&&users[s.uid]))){session=s;hide('loading');await enterApp();return;}
+  hide('loading');show('auth-screen','flex');
+}
+
+/* ══ AUTH ══ */
+function showAuthTab(t){
+  ['signin','register','admin'].forEach(x=>{$(  `tab-${x}`).classList.toggle('hidden',x!==t);$(`tab-${x}-btn`).classList.toggle('active',x===t);});
+}
+async function signIn(){
+  const email=$('si-email').value.trim().toLowerCase(),pw=$('si-pw').value;
+  $('si-err').textContent='';
+  if(!email||!pw){$('si-err').textContent='Please enter email and password.';return;}
+  const u=Object.entries(users).find(([,u])=>u.email===email);
+  if(!u||u[1].pwHash!==hashPw(pw)){$('si-err').textContent='Email or password not recognised.';return;}
+  session={uid:u[0],isAdmin:false};await Store.set(K.session,session);hide('auth-screen');await enterApp();
+}
+async function register(){
+  const name=$('reg-name').value.trim(),email=$('reg-email').value.trim().toLowerCase(),pw=$('reg-pw').value,pw2=$('reg-pw2').value;
+  $('reg-err').textContent='';
+  if(!name){$('reg-err').textContent='Please enter your name.';return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('reg-err').textContent='Please enter a valid email.';return;}
+  if(pw.length<8){$('reg-err').textContent='Password must be at least 8 characters.';return;}
+  if(pw!==pw2){$('reg-err').textContent='Passwords do not match.';return;}
+  if(Object.values(users).find(u=>u.email===email)){$('reg-err').textContent='Email already registered.';return;}
+  const id=uid();users[id]={email,name,pwHash:hashPw(pw),created:new Date().toISOString()};
+  await Store.set(K.users,users);session={uid:id,isAdmin:false};await Store.set(K.session,session);
+  hide('auth-screen');await enterApp();toast('Welcome, '+name+'!');
+}
+async function adminSignIn(){
+  const pw=$('adm-pw').value,stored=await Store.get(K.adminPw)||ADMIN_PW_DEFAULT;
+  if(pw===stored){session={uid:null,isAdmin:true};await Store.set(K.session,session);hide('auth-screen');await enterApp();}
+  else $('adm-err').textContent='Incorrect admin password.';
+}
+async function signOut(){
+  await Store.del(K.session);session={uid:null,isAdmin:false};walls=[];activeCellarUid=null;
+  ['si-email','si-pw','reg-name','reg-email','reg-pw','reg-pw2','adm-pw'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  showAuthTab('signin');hide('app');show('auth-screen','flex');closeAcctMenu();
+}
+
+/* ══ ENTER APP ══ */
+async function enterApp(){
+  show('app','flex');
+  if(session.isAdmin){
+    show('role-badge');$('nav-user').textContent='Admin Dashboard';$('user-avatar').textContent='A';
+    $('menu-account').classList.add('hidden');show('sidebar');hide('btn-add-wine');
+    await loadAdminSidebar();showWelcome();
+  } else {
+    hide($('role-badge'));$('menu-account').classList.remove('hidden');
+    const u=users[session.uid];$('nav-user').textContent=u?u.name||u.email:'';$('user-avatar').textContent=initials(u?u.name||u.email:'?');
+    hide('sidebar');show('btn-add-wine');await loadCellar(session.uid);
+  }
+}
+
+/* ══ SHOW/HIDE ══ */
+function show(id,d='block'){const e=typeof id==='string'?$(id):id;if(e){e.style.display=d;e.classList.remove('hidden');}}
+function hide(id){const e=typeof id==='string'?$(id):id;if(e){e.style.display='none';e.classList.add('hidden');}}
+function showWelcome(){show('welcome','flex');hide('cellar-view');hide('btn-add-wine');}
+
+/* ══ ACCOUNT MENU ══ */
+function toggleAcctMenu(){$('acct-dropdown').classList.toggle('open');}
+function closeAcctMenu(){$('acct-dropdown').classList.remove('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.account-menu'))closeAcctMenu();if(!e.target.closest('#ctx-menu'))hideCtxMenu();});
+
+/* ══ ACCOUNT MODAL ══ */
+function openAccountModal(){
+  closeAcctMenu();if(!session.uid)return;
+  const u=users[session.uid];$('acc-name').value=u?u.name||'':'';$('acc-email').textContent=u?u.email:'';
+  $('acc-pw-cur').value='';$('acc-pw-new').value='';$('acc-pw2').value='';
+  $('acc-profile-msg').textContent='';$('acc-pw-msg').textContent='';
+  show('account-modal','flex');
+}
+function closeAccountModal(){hide('account-modal');}
+async function saveProfile(){
+  const name=$('acc-name').value.trim();if(!name){setMsg('acc-profile-msg','Name cannot be empty.','err');return;}
+  users[session.uid].name=name;await Store.set(K.users,users);
+  $('nav-user').textContent=name;$('user-avatar').textContent=initials(name);
+  setMsg('acc-profile-msg','Name updated.','ok');toast('Profile updated.');
+}
+async function changePassword(){
+  const cur=$('acc-pw-cur').value,nw=$('acc-pw-new').value,nw2=$('acc-pw2').value;
+  $('acc-pw-msg').textContent='';const u=users[session.uid];
+  if(hashPw(cur)!==u.pwHash){setMsg('acc-pw-msg','Current password incorrect.','err');return;}
+  if(nw.length<8){setMsg('acc-pw-msg','New password must be 8+ characters.','err');return;}
+  if(nw!==nw2){setMsg('acc-pw-msg','Passwords do not match.','err');return;}
+  u.pwHash=hashPw(nw);await Store.set(K.users,users);
+  $('acc-pw-cur').value='';$('acc-pw-new').value='';$('acc-pw2').value='';
+  setMsg('acc-pw-msg','Password updated.','ok');toast('Password changed.');
+}
+function setMsg(id,msg,type){const e=$(id);e.textContent=msg;e.className=type==='ok'?'ok-text':'err-text';}
+function checkStrength(pw){
+  let s=0;if(pw.length>=8)s++;if(pw.length>=12)s++;if(/[A-Z]/.test(pw))s++;if(/[0-9]/.test(pw))s++;if(/[^A-Za-z0-9]/.test(pw))s++;
+  const c=['','#c0504a','#d4874a','#b89a5a','#5a9a6a','#4a9a7a'];const l=['','Weak','Fair','Good','Strong','Very strong'];
+  $('strength-fill').style.width=Math.min(100,s*20)+'%';$('strength-fill').style.background=c[s]||c[1];
+  $('strength-lbl').textContent=pw.length?l[s]||l[1]:'';
+}
+function toggleEye(id,btn){const i=$(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+
+/* ══ ADMIN SIDEBAR ══ */
+async function loadAdminSidebar(){
+  users=await Store.get(K.users)||{};
+  allClients=await Promise.all(Object.entries(users).map(async([id,u])=>{
+    const ws=await Store.get(K.walls(id))||[];
+    const bottles=ws.reduce((s,w)=>s+Object.keys(w.wines||{}).length,0);
+    const wallCount=ws.length;
+    return{id,name:u.name||u.email,email:u.email,bottles,wallCount};
+  }));
+  allClients.sort((a,b)=>a.name.localeCompare(b.name));
+  renderClientList(allClients);
+  const t=allClients.length,b=allClients.reduce((s,c)=>s+c.bottles,0);
+  $('sidebar-stats').innerHTML=`<div class="sidebar-stat-row"><span>Total clients</span><span class="sidebar-stat-val">${t}</span></div><div class="sidebar-stat-row"><span>Total bottles</span><span class="sidebar-stat-val">${b}</span></div>`;
+}
+function renderClientList(list){
+  const el=$('client-list');
+  if(!list.length){el.innerHTML='<div class="no-clients">No client accounts yet.</div>';return;}
+  el.innerHTML=list.map(c=>`<div class="client-row${c.id===activeCellarUid?' active':''}" onclick="loadCellar('${c.id}')"><div class="client-info"><div class="client-name">${esc(c.name)}</div><div class="client-meta">${esc(c.email)} · ${c.bottles} bottles · ${c.wallCount||1} wall${(c.wallCount||1)!==1?'s':''}</div></div><div class="client-actions"><button class="icon-btn" onclick="event.stopPropagation();openEditClient('${c.id}')">✎</button><button class="icon-btn del" onclick="event.stopPropagation();editClientUid='${c.id}';confirmDeleteClient()">✕</button></div></div>`).join('');
+}
+function filterClients(q){renderClientList(q?allClients.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.email.toLowerCase().includes(q.toLowerCase())):allClients);}
+function openEditClient(id){editClientUid=id;const u=users[id];$('ec-h').textContent=u?u.name||u.email:'Client';$('ec-name').value=u?u.name||'':'';$('ec-msg').textContent='';show('edit-client-modal','flex');}
+function closeEditClient(){hide('edit-client-modal');}
+async function saveEditClient(){const name=$('ec-name').value.trim();if(!name){$('ec-msg').textContent='Name cannot be empty.';return;}users[editClientUid].name=name;await Store.set(K.users,users);closeEditClient();await loadAdminSidebar();toast('Client updated.');}
+async function confirmDeleteClient(){
+  const u=users[editClientUid];
+  if(!confirm(`Delete "${u?u.name||u.email:'client'}"? This removes all their data permanently.`))return;
+  delete users[editClientUid];await Store.set(K.users,users);await Store.del(K.walls(editClientUid));
+  if(activeCellarUid===editClientUid){activeCellarUid=null;walls=[];showWelcome();}
+  closeEditClient();await loadAdminSidebar();toast('Client deleted.');
+}
+
+/* ══ LOAD CELLAR (user) ══ */
+async function loadCellar(cid){
+  activeCellarUid=cid;activeWallIdx=0;
+  const u=users[cid];
+
+  // Load walls; migrate legacy single-cellar data if needed
+  let ws=await Store.get(K.walls(cid));
+  if(!ws||!ws.length){
+    // Check for legacy data
+    const legacyCellar=await Store.get(K.cellarLegacy(cid));
+    const legacyGrid=await Store.get(K.gridLegacy(cid));
+    if(legacyCellar){
+      ws=[{id:uid(),name:'Main Wall',wines:legacyCellar.wines||{},merges:legacyCellar.merges||{},
+        cols:legacyGrid?legacyGrid.cols||8:8,rows:legacyGrid?legacyGrid.rows||6:6,cell:legacyGrid?legacyGrid.cell||100:100}];
+      await Store.set(K.walls(cid),ws);
+      // Keep legacy data in place for safety; it won't be loaded again
+    } else {
+      ws=[defaultWall('Main Wall')];
+      await Store.set(K.walls(cid),ws);
+    }
+  }
+  walls=ws;
+
+  const w=W();COLS=w.cols||8;ROWS=w.rows||6;CELL=w.cell||100;
+  $('sl-cols').value=COLS;$('sl-rows').value=ROWS;$('sl-size').value=CELL;
+
+  hide('welcome');show('cellar-view');
+  if(!session.isAdmin)show('btn-add-wine');
+  if(session.isAdmin)renderClientList(allClients);
+
+  editMode='normal';setMode('normal');
+  renderWallTabs();updateWallHeader();buildLabels();renderGrid();setupScrollSync();
+}
+
+async function saveCellar(){
+  if(!activeCellarUid||!W())return;
+  // Flush current COLS/ROWS/CELL into the active wall object
+  W().cols=COLS;W().rows=ROWS;W().cell=CELL;
+  await saveWalls();
+  // Refresh admin sidebar bottle count
+  const c=allClients.find(x=>x.id===activeCellarUid);
+  if(c){c.bottles=totalBottlesAllWalls();c.wallCount=walls.length;}
+  toast('Saved');
+}
+
+/* ══ LABELS ══ */
+function buildLabels(){
+  const cl=$('col-labels'),rl=$('row-labels');cl.innerHTML='';rl.innerHTML='';
+  rl.style.gap=GAP+'px';rl.style.paddingTop='18px';
+  for(let r=0;r<ROWS;r++){const d=document.createElement('div');d.className='row-label';d.style.height=CELL+'px';d.textContent=r+1;rl.appendChild(d);}
+  const stride=CELL+GAP,totalW=COLS*stride+36;
+  if(COLS>200){
+    const canvas=document.createElement('canvas');const dpr=window.devicePixelRatio||1;
+    canvas.width=totalW*dpr;canvas.height=18*dpr;canvas.style.cssText=`width:${totalW}px;height:18px;display:block;`;
+    const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.fillStyle='#4a4640';ctx.font=`10px Montserrat,sans-serif`;ctx.textAlign='center';
+    const skip=Math.max(1,Math.ceil(50/stride));
+    for(let c=0;c<COLS;c+=skip)ctx.fillText(colLabel(c),18+c*stride+CELL/2,13);
+    cl.style.padding='0';cl.style.gap='0';cl.appendChild(canvas);
+  } else {
+    cl.style.paddingLeft='18px';cl.style.gap=GAP+'px';
+    for(let c=0;c<COLS;c++){const d=document.createElement('div');d.className='col-label';d.style.cssText=`width:${CELL}px;flex-shrink:0;`;d.textContent=colLabel(c);cl.appendChild(d);}
+  }
+}
+
+function setupScrollSync(){
+  const scroller=$('rack-scroll');
+  scroller.onscroll=()=>{$('col-labels').scrollLeft=scroller.scrollLeft;};
+}
+
+/* ══ GRID RENDER ══ */
+function renderGrid(){
+  const wines=getWines(),merges=getMerges();
+  const grid=$('rack-grid');
+  const ft=$('filter-type').value,fs=$('filter-search').value.toLowerCase();
+  const stride=CELL+GAP;
+  const innerW=COLS*stride-GAP+36,innerH=ROWS*stride-GAP+36;
+  grid.style.cssText=`position:relative;width:${innerW}px;height:${innerH}px;background:var(--rack);border-radius:10px;border:3px solid var(--wood);box-shadow:inset 0 2px 16px rgba(0,0,0,.65),0 6px 32px rgba(0,0,0,.45);`;
+  grid.innerHTML='';
+  const skipped=getSkipped();
+  const ics=Math.max(14,Math.min(32,Math.round(CELL*.25)));
+  const lbs=Math.max(7,Math.min(11,Math.round(CELL*.085)));
+  const yrs=Math.max(6,Math.min(9,Math.round(CELL*.07)));
+  const pss=Math.max(7,Math.round(CELL*.07));
+  const pls=Math.max(12,Math.round(CELL*.18));
+  const frag=document.createDocumentFragment();
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const i=rcPos(r,c);if(skipped.has(i))continue;
+      const mergeInfo=merges[i];const cs=mergeInfo?mergeInfo.colspan:1;const rs=mergeInfo?mergeInfo.rowspan:1;
+      const w=cs*CELL+(cs-1)*GAP,h=rs*CELL+(rs-1)*GAP;
+      const x=18+c*stride,y=18+r*stride;
+      const wine=wines[i];
+      const inSel=editMode==='select'&&selContains(i);const isAnchor=editMode==='select'&&selStart===i;
+      const match=wine&&(!ft||wine.type===ft)&&(!fs||wine.name.toLowerCase().includes(fs)||(wine.grape||'').toLowerCase().includes(fs)||(wine.region||'').toLowerCase().includes(fs));
+      const dim=wine&&(ft||fs)&&!match;
+      const cell=document.createElement('div');
+      let cls='cell '+(wine?'filled '+(TC[wine.type]||''):'empty');
+      if(dim)cls+=' dim';if(inSel)cls+=' sel-preview';if(isAnchor)cls+=' sel-anchor';
+      cell.className=cls;cell.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;cell.dataset.pos=i;
+      let html=`<span class="cell-pos" style="font-size:${pss}px;">${posLabel(i)}</span>`;
+      if(mergeInfo)html+=`<span class="merge-badge">${cs}×${rs}</span>`;
+      if(wine){
+        html+=`<span class="cell-icon" style="font-size:${ics}px;">${TI[wine.type]||'🍾'}</span>`;
+        if(w>=72)html+=`<span class="cell-lbl" style="font-size:${lbs}px;max-width:${w-8}px;white-space:nowrap;">${esc(wine.name)}</span>`;
+        if(h>=88&&wine.year)html+=`<span class="cell-year" style="font-size:${yrs}px;">${wine.year}</span>`;
+      } else html+=`<span style="font-size:${pls}px;color:rgba(255,255,255,.08);">+</span>`;
+      cell.innerHTML=html;
+      cell.addEventListener('mousedown',e=>{if(e.button!==0)return;onCellMousedown(e,i);});
+      cell.addEventListener('mouseenter',e=>{onCellMouseenter(e,i);});
+      cell.addEventListener('mouseleave',hideTT);
+      cell.addEventListener('mousemove',moveTT);
+      cell.addEventListener('contextmenu',e=>{e.preventDefault();showCtxMenu(e,i);});
+      frag.appendChild(cell);
+    }
+  }
+  grid.appendChild(frag);
+  grid.addEventListener('mouseup',onGridMouseup);
+  updateStats();
+}
+
+/* ══ SELECTION ══ */
+function setMode(mode){
+  editMode=mode;
+  $('btn-mode-normal').className='btn sm'+(mode==='normal'?' active-mode':'');
+  $('btn-mode-select').className='btn sm'+(mode==='select'?' active-mode':'');
+  if(mode==='select'){show('merge-bar');clearSelection();}else{hide('merge-bar');clearSelection();}
+  renderGrid();
+}
+function selRect(){
+  if(selStart===null||selEnd===null)return null;
+  const{r:r1,c:c1}=cellRC(selStart);const{r:r2,c:c2}=cellRC(selEnd);
+  return{r0:Math.min(r1,r2),r1:Math.max(r1,r2),c0:Math.min(c1,c2),c1:Math.max(c1,c2)};
+}
+function selContains(pos){
+  const rect=selRect();if(!rect)return false;
+  const{r,c}=cellRC(pos);return r>=rect.r0&&r<=rect.r1&&c>=rect.c0&&c<=rect.c1;
+}
+function clearSelection(){selStart=null;selEnd=null;isDragging=false;updateSelInfo();renderGrid();}
+function updateSelInfo(){
+  const rect=selRect();
+  if(!rect){$('sel-info').textContent='';$('btn-merge').disabled=true;return;}
+  const cols=rect.c1-rect.c0+1,rows=rect.r1-rect.r0+1,total=cols*rows;
+  $('sel-info').textContent=`${cols}×${rows} = ${total} cells selected`;
+  $('btn-merge').disabled=(total<2);
+}
+
+/* ══ MERGE ══ */
+function mergeSelection(){
+  const rect=selRect();if(!rect)return;
+  const cols=rect.c1-rect.c0+1,rows=rect.r1-rect.r0+1;
+  if(cols<2&&rows<2)return;
+  const anchor=rcPos(rect.r0,rect.c0);
+  const merges=getMerges(),wines=getWines();
+  for(const[ap,m]of Object.entries(merges)){
+    const a=parseInt(ap);const{r:ar,c:ac}=cellRC(a);
+    for(let dr=0;dr<m.rowspan;dr++)for(let dc=0;dc<m.colspan;dc++){
+      const rr=ar+dr,cc=ac+dc;if(rr>=rect.r0&&rr<=rect.r1&&cc>=rect.c0&&cc<=rect.c1){delete merges[ap];break;}
+    }
+  }
+  for(let dr=0;dr<rows;dr++)for(let dc=0;dc<cols;dc++){if(dr===0&&dc===0)continue;delete wines[rcPos(rect.r0+dr,rect.c0+dc)];}
+  merges[anchor]={colspan:cols,rowspan:rows};
+  clearSelection();setMode('normal');renderGrid();saveCellar();toast(`Merged ${cols}×${rows} cells`);
+}
+function splitMerge(anchor){
+  const merges=getMerges();delete merges[anchor];renderGrid();saveCellar();toast('Cell split');
+}
+
+/* ══ MOUSE ══ */
+function onCellMousedown(e,i){if(editMode==='select'){isDragging=true;selStart=i;selEnd=i;updateSelInfo();renderGrid();}}
+function onCellMouseenter(e,i){if(editMode==='select'&&isDragging){selEnd=i;updateSelInfo();renderGrid();}else showTT(e,i);}
+function onGridMouseup(){if(editMode==='select'&&isDragging){isDragging=false;updateSelInfo();}}
+document.addEventListener('mouseup',()=>{if(isDragging){isDragging=false;updateSelInfo();}});
+function onCellClick(e,i){
+  if(editMode==='normal')clickCell(i);
+  else if(editMode==='select'&&!isDragging){if(selStart===null){selStart=i;selEnd=i;}updateSelInfo();renderGrid();}
+}
+$('rack-grid').addEventListener('click',e=>{const cell=e.target.closest('.cell');if(!cell)return;onCellClick(e,parseInt(cell.dataset.pos));});
+
+/* ══ CONTEXT MENU ══ */
+function showCtxMenu(e,i){
+  ctxPos=i;const wine=getWines()[i];const mergeInfo=getMergeAt(i);
+  $('ctx-add').textContent=wine?'✏️ Edit wine':'✏️ Add wine';
+  $('ctx-split').classList.toggle('hidden',!mergeInfo);
+  $('ctx-remove').classList.toggle('hidden',!wine);
+  const m=$('ctx-menu');m.style.display='block';
+  let x=e.clientX,y=e.clientY;
+  if(x+180>window.innerWidth)x=window.innerWidth-185;if(y+160>window.innerHeight)y=window.innerHeight-165;
+  m.style.left=x+'px';m.style.top=y+'px';
+}
+function hideCtxMenu(){$('ctx-menu').style.display='none';}
+function ctxAction(action){
+  hideCtxMenu();
+  if(action==='add')clickCell(ctxPos);
+  else if(action==='select'){setMode('select');selStart=ctxPos;selEnd=ctxPos;updateSelInfo();renderGrid();}
+  else if(action==='split'){const m=getMergeAt(ctxPos);if(m)splitMerge(m.anchor);}
+  else if(action==='remove'){const wines=getWines();if(wines[ctxPos]){delete wines[ctxPos];renderGrid();saveCellar();}}
+}
+
+/* ══ TOOLTIP ══ */
+function showTT(e,i){
+  const wine=getWines()[i],merges=getMerges(),tt=$('tt');
+  if(!wine){tt.innerHTML=`<div style="font-size:12px;color:var(--muted);">Slot ${posLabel(i)}${merges[i]?' (merged '+merges[i].colspan+'×'+merges[i].rowspan+')':''} — empty<br><span style="font-size:11px;color:var(--dim);">Click to add a wine</span></div>`;}
+  else{const tr=(k,v)=>`<div class="tt-row"><span class="tt-k">${k}</span><span class="tt-v">${v}</span></div>`;
+    tt.innerHTML=`<div class="tt-name">${esc(wine.name)}</div>${tr('Type',wine.type.charAt(0).toUpperCase()+wine.type.slice(1))}${tr('Vintage',wine.year||'—')}${tr('Grape',wine.grape||'—')}${tr('Region',wine.region||'—')}${tr('Price',wine.price?'$'+Number(wine.price).toLocaleString():'—')}${tr('Rating',wine.rating?wine.rating+'/100':'—')}${tr('Drink',wine.window||'—')}${wine.notes?`<div class="tt-note">${esc(wine.notes)}</div>`:''}`;
+  }
+  tt.style.display='block';moveTT(e);
+}
+function moveTT(e){const tt=$('tt');let x=e.clientX+14,y=e.clientY-10;if(x+235>window.innerWidth)x=e.clientX-240;if(y+260>window.innerHeight)y=e.clientY-255;tt.style.left=x+'px';tt.style.top=y+'px';}
+function hideTT(){$('tt').style.display='none';}
+
+/* ══ WINE MODAL ══ */
+function clickCell(i){
+  activePos=i;const wines=getWines(),merges=getMerges();const w=wines[i];
+  const mergeInfo=merges[i];const span=mergeInfo?` (${mergeInfo.colspan}×${mergeInfo.rowspan} merged)`:'';
+  $('wine-modal-h').textContent=(w?'Edit':'Add')+' Wine — '+posLabel(i)+span;
+  $('f-name').value=w?w.name||'':'';$('f-type').value=w?w.type||'red':'red';
+  $('f-year').value=w?w.year||'':'';$('f-grape').value=w?w.grape||'':'';
+  $('f-region').value=w?w.region||'':'';$('f-price').value=w?w.price||'':'';
+  $('f-rating').value=w?w.rating||'':'';$('f-window').value=w?w.window||'':'';
+  $('f-notes').value=w?w.notes||'':'';
+  $('btn-rm').style.display=w?'':'none';
+  show('wine-modal','flex');
+}
+function openAddWine(){const f=[...Array(COLS*ROWS).keys()].find(i=>!getWines()[i]&&!getSkipped().has(i));if(f!==undefined)clickCell(f);}
+function closeWineModal(){hide('wine-modal');activePos=null;}
+async function saveWine(){
+  const name=$('f-name').value.trim();if(!name){$('f-name').focus();return;}
+  getWines()[activePos]={name,pos:activePos,type:$('f-type').value,year:parseInt($('f-year').value)||null,grape:$('f-grape').value.trim(),region:$('f-region').value.trim(),price:parseFloat($('f-price').value)||null,rating:parseInt($('f-rating').value)||null,window:$('f-window').value.trim(),notes:$('f-notes').value.trim()};
+  closeWineModal();renderGrid();await saveCellar();
+}
+async function removeWine(){if(activePos!==null){delete getWines()[activePos];closeWineModal();renderGrid();await saveCellar();}}
+async function clearRack(){
+  const wallName=W()?W().name:'this wall';
+  if(!confirm(`Clear all wines and merges from "${wallName}"? This cannot be undone.`))return;
+  if(W()){W().wines={};W().merges={};}renderGrid();await saveCellar();
+}
+
+/* ══ GRID CHANGE ══ */
+function onGridChange(){
+  COLS=Math.min(1536,Math.max(2,parseInt($('sl-cols').value)||8));
+  ROWS=Math.min(44,Math.max(1,parseInt($('sl-rows').value)||6));
+  CELL=Math.min(160,Math.max(40,parseInt($('sl-size').value)||100));
+  $('sl-cols').value=COLS;$('sl-rows').value=ROWS;$('sl-size').value=CELL;
+  clearSelection();buildLabels();renderGrid();setupScrollSync();
+  clearTimeout(gridTm);gridTm=setTimeout(saveCellar,900);
+}
+
+/* ══ STATS ══ */
+function updateStats(){
+  const wines=getWines();const all=Object.values(wines);const t=COLS*ROWS;
+  $('cnt-total').textContent=all.length.toLocaleString();
+  $('cnt-red').textContent=all.filter(w=>w.type==='red').length;
+  $('cnt-white').textContent=all.filter(w=>w.type==='white').length;
+  $('cnt-rose').textContent=all.filter(w=>w.type==='rose').length;
+  $('cnt-spark').textContent=all.filter(w=>w.type==='sparkling').length;
+  $('cnt-dessert').textContent=all.filter(w=>w.type==='dessert').length;
+  $('cnt-empty').textContent=(t-all.length).toLocaleString();
+  $('rack-dims').textContent=(COLS*4.5).toFixed(1)+'" × '+(ROWS*4.5).toFixed(1)+'"';
+  $('rack-slots').textContent=t.toLocaleString()+' slots';
+  // Cross-wall total
+  const total=totalBottlesAllWalls();
+  $('cnt-all-walls').textContent=total.toLocaleString();
+  $('cnt-all-label').textContent=`bottle${total!==1?'s':''} across ${walls.length} wall${walls.length!==1?'s':''}`;
+}
+
+/* ══ EXPORT ══ */
+function exportCSV(){
+  const u=activeCellarUid?users[activeCellarUid]:null;
+  const wines=getWines(),merges=getMerges();const skipped=getSkipped();
+  const wallName=W()?W().name:'Wall';
+  const rows=[['Wall','Position','Span','Name','Type','Vintage','Grape','Region','Price','Rating','Drink Window','Notes']];
+  for(let i=0;i<COLS*ROWS;i++){
+    if(skipped.has(i))continue;const w=wines[i];if(!w)continue;
+    const m=merges[i];
+    rows.push([wallName,posLabel(i),m?`${m.colspan}×${m.rowspan}`:'1×1',w.name,w.type,w.year||'',w.grape||'',w.region||'',w.price||'',w.rating||'',w.window||'',w.notes||'']);
+  }
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download=((u?u.name||u.email:'cellar').replace(/\s+/g,'-'))+'-'+wallName.replace(/\s+/g,'-')+'.csv';a.click();
+}
+
+/* ══ EXPOSE ══ */
+Object.assign(window,{showAuthTab,signIn,register,adminSignIn,signOut,toggleAcctMenu,openAccountModal,closeAccountModal,saveProfile,changePassword,toggleEye,checkStrength,filterClients,openEditClient,closeEditClient,saveEditClient,confirmDeleteClient,loadCellar,switchWall,addWall,deleteWall,openRenameWall,closeRenameWall,saveWallRename,onGridChange,renderGrid,openAddWine,closeWineModal,saveWine,removeWine,clearRack,exportCSV,setMode,mergeSelection,clearSelection,ctxAction});
+
+['wine-modal','account-modal','edit-client-modal','rename-wall-modal'].forEach(id=>{$(id).addEventListener('click',e=>{if(e.target===e.currentTarget)hide(id);});});
+
+init();
+})();
+</script>
+</body>
+</html>
